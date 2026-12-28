@@ -1,0 +1,134 @@
+:root,
+:root[data-theme="navy-gold"] {
+    --brand-primary: #132a56;
+    --brand-aqua: #c09a70;
+    --brand-gold: #c09a70;
+    --brand-canvas: color-mix(in srgb, #fefefe 96%, #132a56);
+    --brand-ink: #1e2848;
+    --surface: #fefefe;
+
+    --brand-dark: #1e2848;
+    --brand-panel: color-mix(in srgb, #1e2848 80%, #132a56);
+    --surface-tint: color-mix(in srgb, #132a56 6%, #fefefe);
+    --surface-warm: color-mix(in srgb, #c09a70 14%, #fefefe);
+    --gold-hover: color-mix(in srgb, #c09a70 80%, #fefefe);
+    --muted: color-mix(in srgb, #1e2848 72%, #fefefe);
+    --line: color-mix(in srgb, #132a56 14%, #fefefe);
+    --line-strong: color-mix(in srgb, #132a56 48%, #fefefe);
+    --shadow: color-mix(in srgb, #1e2848 14%, transparent);
+    --soft-shadow: color-mix(in srgb, #1e2848 7%, transparent);
+    --on-dark-muted: color-mix(in srgb, #fefefe 86%, #c09a70);
+    --on-dark-line: color-mix(in srgb, #fefefe 52%, transparent);
+    --focus-ring: var(--brand-primary);
+    --danger: #a02d27;
+    --danger-surface: #f9eae7;
+
+    color: var(--brand-ink);
+    background: var(--brand-canvas);
+}
+
+:root[data-theme="fresh-modern"] {
+    --brand-primary: #16834b;
+    --brand-aqua: #c21883;
+    --brand-gold: #fce8f3;
+    --brand-canvas: color-mix(in srgb, #ddf5e5 42%, #ffffff);
+    --brand-ink: #113022;
+    --surface: #ffffff;
+
+    --brand-dark: color-mix(in srgb, #16834b 64%, #000);
+    --brand-panel: color-mix(in srgb, #16834b 82%, #000);
+    --surface-tint: #ddf5e5;
+    --surface-warm: #fce8f3;
+    --gold-hover: color-mix(in srgb, #fce8f3 82%, #c21883);
+    --muted: color-mix(in srgb, #113022 72%, #ffffff);
+    --line: color-mix(in srgb, #16834b 16%, #ffffff);
+    --line-strong: color-mix(in srgb, #16834b 52%, #ffffff);
+    --shadow: color-mix(in srgb, #113022 12%, transparent);
+    --soft-shadow: color-mix(in srgb, #113022 6%, transparent);
+    --on-dark-muted: color-mix(in srgb, #ffffff 88%, #ddf5e5);
+    --on-dark-line: color-mix(in srgb, #ffffff 55%, transparent);
+    --danger-surface: #fce8f3;
+}
+
+:root[data-theme="coastal-teal"] {
+    --brand-primary: #124e59;
+    --brand-aqua: #2099b5;
+    --brand-gold: #d4b483;
+    --brand-canvas: #f5f9fa;
+    --brand-ink: #20343b;
+    --surface: #ffffff;
+
+    --brand-dark: color-mix(in srgb, #124e59 72%, #000);
+    --brand-panel: color-mix(in srgb, #124e59 87%, #2099b5);
+    --surface-tint: color-mix(in srgb, #2099b5 8%, #f5f9fa);
+    --surface-warm: color-mix(in srgb, #d4b483 16%, #ffffff);
+    --gold-hover: color-mix(in srgb, #d4b483 72%, #ffffff);
+    --muted: color-mix(in srgb, #20343b 78%, #f5f9fa);
+    --line: color-mix(in srgb, #124e59 16%, #f5f9fa);
+    --line-strong: color-mix(in srgb, #124e59 59%, #f5f9fa);
+    --shadow: color-mix(in srgb, #20343b 12%, transparent);
+    --soft-shadow: color-mix(in srgb, #20343b 6%, transparent);
+    --on-dark-muted: color-mix(in srgb, #f5f9fa 89%, #2099b5);
+    --on-dark-line: color-mix(in srgb, #f5f9fa 58%, transparent);
+}
+
+:root[data-theme="emerald-slate"] {
+    --brand-primary: #0f6b52;
+    --brand-aqua: #1f8a70;
+    --brand-gold: #e2b76e;
+    --brand-canvas: #f4faf7;
+    --brand-ink: #102a2e;
+    --surface: #ffffff;
+
+    --brand-dark: #102a2e;
+    --brand-panel: color-mix(in srgb, #102a2e 78%, #0f6b52);
+    --surface-tint: color-mix(in srgb, #0f6b52 8%, #f4faf7);
+    --surface-warm: color-mix(in srgb, #e2b76e 18%, #ffffff);
+    --gold-hover: color-mix(in srgb, #e2b76e 76%, #ffffff);
+    --muted: color-mix(in srgb, #102a2e 72%, #f4faf7);
+    --line: color-mix(in srgb, #0f6b52 15%, #f4faf7);
+    --line-strong: color-mix(in srgb, #0f6b52 50%, #f4faf7);
+    --shadow: color-mix(in srgb, #102a2e 13%, transparent);
+    --soft-shadow: color-mix(in srgb, #102a2e 6%, transparent);
+    --on-dark-muted: color-mix(in srgb, #f4faf7 86%, #e2b76e);
+    --on-dark-line: color-mix(in srgb, #f4faf7 54%, transparent);
+}
+
+:root[data-theme="royal-plum"] {
+    --brand-primary: #4c1d63;
+    --brand-aqua: #8f3d9e;
+    --brand-gold: #d6a96c;
+    --brand-canvas: #faf6fc;
+    --brand-ink: #261138;
+    --surface: #ffffff;
+
+    --brand-dark: #261138;
+    --brand-panel: color-mix(in srgb, #261138 78%, #4c1d63);
+    --surface-tint: color-mix(in srgb, #8f3d9e 8%, #faf6fc);
+    --surface-warm: color-mix(in srgb, #d6a96c 18%, #ffffff);
+    --gold-hover: color-mix(in srgb, #d6a96c 76%, #ffffff);
+    --muted: color-mix(in srgb, #261138 72%, #faf6fc);
+    --line: color-mix(in srgb, #4c1d63 15%, #faf6fc);
+    --line-strong: color-mix(in srgb, #4c1d63 50%, #faf6fc);
+    --shadow: color-mix(in srgb, #261138 14%, transparent);
+    --soft-shadow: color-mix(in srgb, #261138 7%, transparent);
+    --on-dark-muted: color-mix(in srgb, #faf6fc 86%, #d6a96c);
+    --on-dark-line: color-mix(in srgb, #faf6fc 54%, transparent);
+}
+
+:where(.video-hero, .page-hero, .home-banner, .story-card, .cta-section, .header-utility, .site-footer, .admin-sidebar) {
+    --focus-ring: var(--brand-gold);
+}
+
+.brand-logo { position: relative; display: block; }
+
+@supports (mask-image: none) {
+    .brand-logo img { opacity: 0; }
+    .brand-logo::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--brand-primary);
+        mask: url('../../public/images/xander-care-logo.webp') center / contain no-repeat;
+    }
+}

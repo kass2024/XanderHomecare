@@ -1,0 +1,52 @@
+/* The bundled Lucide font contains the glyphs declared below. */
+@font-face {
+    font-family: lucide;
+    src: url('../fonts/lucide-subset.woff2') format('woff2');
+    font-display: block;
+}
+[class^="icon-"], [class*=" icon-"] {
+    font-family: lucide;
+    font-style: normal;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+}
+.icon-chevron-down:before { content: "\e071"; }
+.icon-circle-check:before { content: "\e225"; }
+.icon-clock:before { content: "\e08b"; }
+.icon-coffee:before { content: "\e09a"; }
+.icon-footprints:before { content: "\e3bc"; }
+.icon-hand-heart:before { content: "\e5bd"; }
+.icon-heart-handshake:before { content: "\e2d6"; }
+.icon-heart:before { content: "\e0f5"; }
+.icon-house:before { content: "\e0f8"; }
+.icon-info:before { content: "\e0fe"; }
+.icon-instagram:before { content: "\e0ff"; }
+.icon-mail:before { content: "\e112"; }
+.icon-map-pin:before { content: "\e114"; }
+.icon-menu:before { content: "\e118"; }
+.icon-message-circle:before { content: "\e119"; }
+.icon-person-standing:before { content: "\e21d"; }
+.icon-phone:before { content: "\e136"; }
+.icon-shield-check:before { content: "\e1fe"; }
+.icon-users:before { content: "\e1a3"; }
+.icon-utensils:before { content: "\e2f5"; }
+.icon-x:before { content: "\e1b1"; }
+.icon-circle-help:before { content: "\e082"; }
+.icon-clipboard-list:before { content: "\e08a"; }
+.icon-external-link:before { content: "\e0bd"; }
+.icon-inbox:before { content: "\e0fa"; }
+.icon-layout-dashboard:before { content: "\e1c0"; }
+.icon-lock-keyhole:before { content: "\e535"; }
+.icon-log-out:before { content: "\e111"; }
+.icon-panel-top:before { content: "\e439"; }
+.icon-pause:before { content: "\e131"; }
+.icon-play:before { content: "\e13f"; }
+.icon-video:before { content: "\e1a4"; }
+.icon-calendar-days:before { content: "\e2b8"; }
+.icon-chevron-left:before { content: "\e072"; }
+.icon-chevron-right:before { content: "\e073"; }
+.icon-image:before { content: "\e0f9"; }
+.icon-facebook:before { content: "\e0c0"; }
+.icon-linkedin:before { content: "\e10a"; }
+.icon-youtube:before { content: "\e1b2"; }
+.icon-chevron-up:before { content: "\e074"; }
