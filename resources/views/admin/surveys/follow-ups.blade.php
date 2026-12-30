@@ -4,7 +4,7 @@
 @section('body')
 <header class="admin-title"><div><h1>Follow-up tracker</h1><p>Respondents who agreed to be contacted and provided an email or phone number. Recheck consent before reaching out.</p></div></header>
 @include('admin.surveys.nav')
-@include('admin.surveys.filters', ['action' => route('admin.surveys.follow-ups'), 'export' => false])
+@include('admin.surveys.filters', ['action' => route('admin.surveys.follow-ups'), 'exportFollowups' => true])
 <section class="admin-panel">
     <div class="admin-table-wrap">
         <table class="admin-table">

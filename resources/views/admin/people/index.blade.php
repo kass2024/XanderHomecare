@@ -26,6 +26,7 @@
         <button class="button button-primary" type="submit">Search</button>
         <a class="text-link" href="{{ route('admin.people', $kind) }}">Clear</a>
     </form>
+    <x-export-buttons route-name="admin.people.export" :route-params="['kind' => $kind]" :filters="$filters" :label="'Export '.strtolower($meta['title'])" />
     <div class="admin-table-wrap">
         <table class="admin-table">
             <thead><tr>

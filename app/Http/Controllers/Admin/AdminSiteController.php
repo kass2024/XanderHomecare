@@ -8,6 +8,7 @@ use App\Models\HomepageItem;
 use App\Models\Inquiry;
 use App\Models\SiteSetting;
 use App\Models\Worker;
+use App\Support\AdminExport;
 use App\Support\CustomerMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class AdminSiteController
@@ -218,6 +220,64 @@ class AdminSiteController
             'recentEmails' => EmailMessage::query()->latest('id')->limit(5)->get(),
             'site' => $site,
         ]);
+    }
+
+    public function export(string $format): Response
+    {
+        $counts = Inquiry::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $totalInquiries = (int) $counts->sum();
+        $newCount = (int) ($counts['new'] ?? 0);
+        $inProgressCount = (int) ($counts['in_progress'] ?? 0);
+        $resolvedCount = (int) ($counts['resolved'] ?? 0);
+        $resolutionRate = $totalInquiries > 0 ? (int) round(($resolvedCount / $totalInquiries) * 100) : 100;
+        $since7 = now()->subDays(6)->startOfDay();
+
+        $customerCounts = Customer::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $workerCounts = Worker::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $dueFollowUps = Customer::query()->whereDate('follow_up_on', '<=', today())->where('status', '!=', 'inactive')->count();
+        $unassigned = Customer::query()->where('status', 'active')->whereNull('worker_id')->count();
+        $emailsSent7 = EmailMessage::query()->where('status', 'sent')->where('created_at', '>=', $since7)->count();
+        $emailsFailed7 = EmailMessage::query()->where('status', 'failed')->where('created_at', '>=', $since7)->count();
+        $recent7Days = Inquiry::query()->where('created_at', '>=', $since7)->count();
+
+        $rows = [
+            ['Total inquiries', $totalInquiries],
+            ['New inquiries', $newCount],
+            ['In progress inquiries', $inProgressCount],
+            ['Resolved inquiries', $resolvedCount],
+            ['Resolution rate', $resolutionRate.'%'],
+            ['Inquiries in last 7 days', $recent7Days],
+            ['Customers', $customerCounts->sum()],
+            ['Active customers', (int) ($customerCounts['active'] ?? 0)],
+            ['Customer leads', (int) ($customerCounts['lead'] ?? 0)],
+            ['Customer follow-ups due', $dueFollowUps],
+            ['Active customers without a worker', $unassigned],
+            ['Workers', $workerCounts->sum()],
+            ['Active workers', (int) ($workerCounts['active'] ?? 0)],
+            ['Worker applicants', (int) ($workerCounts['applicant'] ?? 0)],
+            ['Emails sent (last 7 days)', $emailsSent7],
+            ['Emails failed (last 7 days)', $emailsFailed7],
+        ];
+        $scope = 'Operations snapshot · '.now()->format('M j, Y g:i A');
+
+        return AdminExport::download(
+            $format,
+            'xander-care-dashboard',
+            'Admin Dashboard Snapshot',
+            $scope,
+            ['Metric', 'Value'],
+            $rows,
+            [2.2, 1.0],
+            'Overview',
+            'P',
+            [
+                'Generated' => now()->format('M j, Y g:i A'),
+                'Scope' => 'Operations snapshot',
+            ]
+        );
     }
 
     public function edit(SiteSetting $site): View

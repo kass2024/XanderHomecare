@@ -6,12 +6,16 @@ use App\Models\Customer;
 use App\Models\EmailMessage;
 use App\Models\SiteSetting;
 use App\Models\Worker;
+use App\Support\AdminExport;
 use App\Support\CustomerMailer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class AdminPeopleController
 {
@@ -23,31 +27,8 @@ class AdminPeopleController
     public function index(Request $request, string $kind): View
     {
         $model = self::KINDS[$kind]['model'];
-        $filters = $request->validate([
-            'search' => 'nullable|string|max:120',
-            'status' => ['nullable', Rule::in(array_keys($model::STATUSES))],
-            'view' => ['nullable', Rule::in(['due', 'unassigned'])],
-        ]);
-
-        $query = $model::query()->latest('updated_at')->latest('id');
-        if ($kind === 'customers') {
-            $query->with('worker');
-            if (($filters['view'] ?? null) === 'due') {
-                $query->whereDate('follow_up_on', '<=', today())->where('status', '!=', 'inactive');
-            } elseif (($filters['view'] ?? null) === 'unassigned') {
-                $query->where('status', 'active')->whereNull('worker_id');
-            }
-        } else {
-            $query->withCount('customers');
-        }
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-        if (! empty($filters['search'])) {
-            $search = '%'.$filters['search'].'%';
-            $query->where(fn ($q) => $q->where('name', 'like', $search)->orWhere('email', 'like', $search)
-                ->orWhere('phone', 'like', $search)->orWhere('location', 'like', $search));
-        }
+        $filters = $this->filters($request, $kind);
+        $query = $this->query($kind, $filters);
 
         $counts = $model::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
@@ -60,6 +41,68 @@ class AdminPeopleController
             'counts' => $counts,
             'total' => (int) $counts->sum(),
         ]);
+    }
+
+    public function export(Request $request, string $kind, string $format, SiteSetting $site): Response
+    {
+        $model = self::KINDS[$kind]['model'];
+        $filters = $this->filters($request, $kind);
+        $people = $this->query($kind, $filters)->get();
+
+        if ($kind === 'customers') {
+            $headers = ['Name', 'Email', 'Phone', 'Location', 'Status', 'Worker', 'Follow-up', 'Services', 'Notes', 'Created', 'Updated'];
+            $rows = $people->map(fn (Customer $person): array => [
+                $person->name,
+                $person->email,
+                $person->phone,
+                $person->location,
+                Customer::STATUSES[$person->status] ?? $person->status,
+                $person->worker?->name,
+                $person->follow_up_on?->format('Y-m-d'),
+                implode(', ', $person->serviceTitles($site)),
+                $person->notes,
+                $person->created_at,
+                $person->updated_at,
+            ]);
+            $weights = [1.2, 1.4, 0.9, 1.0, 0.9, 1.1, 0.9, 1.4, 1.6, 1.0, 1.0];
+        } else {
+            $headers = ['Name', 'Email', 'Phone', 'Location', 'Role', 'Status', 'Availability', 'Start date', 'Customers', 'Notes', 'Created', 'Updated'];
+            $rows = $people->map(fn (Worker $person): array => [
+                $person->name,
+                $person->email,
+                $person->phone,
+                $person->location,
+                Worker::ROLES[$person->role] ?? $person->role,
+                Worker::STATUSES[$person->status] ?? $person->status,
+                $person->availability,
+                $person->start_date?->format('Y-m-d'),
+                $person->customers_count,
+                $person->notes,
+                $person->created_at,
+                $person->updated_at,
+            ]);
+            $weights = [1.2, 1.4, 0.9, 1.0, 1.0, 0.9, 1.1, 0.9, 0.7, 1.6, 1.0, 1.0];
+        }
+
+        $meta = self::KINDS[$kind];
+        $scope = $this->scope($filters, $model::STATUSES);
+
+        return AdminExport::download(
+            $format,
+            'xander-care-'.Str::singular($kind),
+            $meta['title'].' Report',
+            $scope,
+            $headers,
+            $rows,
+            $weights,
+            $meta['title'],
+            'L',
+            [
+                'Total '.strtolower($meta['title']) => $rows->count(),
+                'Scope' => $scope,
+                'Generated' => now()->format('M j, Y g:i A'),
+            ]
+        );
     }
 
     public function create(string $kind, SiteSetting $site): View
@@ -140,6 +183,61 @@ class AdminPeopleController
             'inquiries' => $person->exists ? $person->inquiries()->latest('id')->limit(10)->get() : collect(),
             'emails' => $person->exists ? EmailMessage::query()->with('user')->where('recipient', $person->email)->latest('id')->limit(20)->get() : collect(),
         ]);
+    }
+
+    private function filters(Request $request, string $kind): array
+    {
+        $model = self::KINDS[$kind]['model'];
+
+        return $request->validate([
+            'search' => 'nullable|string|max:120',
+            'status' => ['nullable', Rule::in(array_keys($model::STATUSES))],
+            'view' => ['nullable', Rule::in(['due', 'unassigned'])],
+        ]);
+    }
+
+    private function query(string $kind, array $filters): Builder
+    {
+        $model = self::KINDS[$kind]['model'];
+        $query = $model::query()->latest('updated_at')->latest('id');
+        if ($kind === 'customers') {
+            $query->with('worker');
+            if (($filters['view'] ?? null) === 'due') {
+                $query->whereDate('follow_up_on', '<=', today())->where('status', '!=', 'inactive');
+            } elseif (($filters['view'] ?? null) === 'unassigned') {
+                $query->where('status', 'active')->whereNull('worker_id');
+            }
+        } else {
+            $query->withCount('customers');
+        }
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+        if (! empty($filters['search'])) {
+            $search = '%'.$filters['search'].'%';
+            $query->where(fn ($q) => $q->where('name', 'like', $search)->orWhere('email', 'like', $search)
+                ->orWhere('phone', 'like', $search)->orWhere('location', 'like', $search));
+        }
+
+        return $query;
+    }
+
+    private function scope(array $filters, array $statuses): string
+    {
+        $parts = [];
+        if (! empty($filters['status'])) {
+            $parts[] = 'Status: '.($statuses[$filters['status']] ?? $filters['status']);
+        }
+        if (($filters['view'] ?? null) === 'due') {
+            $parts[] = 'Follow-up due';
+        } elseif (($filters['view'] ?? null) === 'unassigned') {
+            $parts[] = 'Needs a worker';
+        }
+        if (! empty($filters['search'])) {
+            $parts[] = 'Search: '.$filters['search'];
+        }
+
+        return $parts ? implode(' · ', $parts) : 'All records';
     }
 
     private function validated(Request $request, string $kind, ?Model $person): array

@@ -24,6 +24,8 @@
     </div>
 </header>
 
+<x-export-buttons route-name="admin.export" label="Download dashboard snapshot" />
+
 <section class="admin-kpi-grid" aria-label="Operations metrics">
     <a href="{{ route('admin.people', 'customers') }}" class="admin-kpi-card is-accent">
         <div class="admin-kpi-top"><span class="admin-kpi-label">Customers</span><span class="admin-kpi-icon"><x-icon name="users" /></span></div>

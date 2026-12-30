@@ -36,6 +36,7 @@
         <button class="button button-primary" type="submit">Filter</button>
         <a class="text-link" href="{{ route('admin.inquiries') }}">Clear</a>
     </form>
+    <x-export-buttons route-name="admin.inquiries.export" :filters="$filters" label="Export inquiries" />
     <div class="admin-table-wrap">
         <table class="admin-table">
             <thead><tr><th scope="col">Sender</th><th scope="col">Type</th><th scope="col">Location</th><th scope="col">Received</th><th scope="col">Status</th></tr></thead>

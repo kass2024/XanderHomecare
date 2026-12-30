@@ -26,12 +26,12 @@
         </div>
     </form>
     @if ($export ?? true)
-        <form class="survey-export" method="get" action="{{ route('admin.surveys.export', 'xlsx') }}">
-            @foreach ($filters as $name => $value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endforeach
-            <strong>Export {{ $filters ? 'filtered' : 'all' }} responses</strong>
-            <label class="checkbox-label"><input type="checkbox" name="contacts" value="1"><span>Include contact details</span></label>
-            <button class="button button-primary" type="submit">Excel workbook</button>
-            <button class="button button-outline" type="submit" formaction="{{ route('admin.surveys.export', 'csv') }}">CSV file</button>
-        </form>
+        <x-export-buttons
+            route-name="admin.surveys.export"
+            :filters="$filters"
+            :contacts="true"
+            :followups="$exportFollowups ?? false"
+            :label="'Export '.($filters ? 'filtered' : 'all').' '.($exportFollowups ?? false ? 'follow-ups' : 'responses')"
+        />
     @endif
 </section>

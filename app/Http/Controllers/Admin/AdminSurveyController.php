@@ -6,6 +6,8 @@ use App\Models\Survey;
 use App\Models\SurveyAudit;
 use App\Models\SurveyCampaign;
 use App\Models\SurveyResponse;
+use App\Support\AdminExport;
+use App\Support\PdfReport;
 use App\Support\QrCode;
 use App\Support\SurveyExport;
 use App\Support\SurveyReport;
@@ -122,6 +124,42 @@ class AdminSurveyController
         $contacts = $request->boolean('contacts');
         $report = $this->report($filters);
         $scope = $filters ? http_build_query($filters, '', ', ') : 'All responses';
+
+        if ($request->boolean('followups')) {
+            $rows = $report->followUps()->sortByDesc('submitted_at')->map(fn (SurveyResponse $r): array => [
+                $r->survey->audience,
+                $r->response_id,
+                $r->name,
+                $r->email,
+                $r->phone,
+                $r->county,
+                $r->follow_up_owner,
+                $r->follow_up_due?->toDateString(),
+                $r->follow_up_status,
+                $r->follow_up_notes,
+                $r->last_contacted_on?->toDateString(),
+                $r->followUpFlag(),
+            ])->values();
+            SurveyAudit::record('Exported '.strtoupper($format), $rows->count().' follow-ups; '.$scope);
+
+            return AdminExport::download(
+                $format,
+                'xander-care-survey-follow-ups',
+                'Survey Follow-up Tracker',
+                $scope,
+                ['Audience', 'Response ID', 'Name', 'Email', 'Phone', 'County', 'Owner', 'Due date', 'Status', 'Next action / notes', 'Last contact', 'Action flag'],
+                $rows,
+                [1.1, 1.1, 1.2, 1.4, 0.9, 0.9, 1.0, 0.9, 1.0, 1.8, 0.9, 1.1],
+                'Follow-ups',
+                'L',
+                [
+                    'Follow-ups' => $rows->count(),
+                    'Scope' => $scope,
+                    'Generated' => now(config('surveys.timezone'))->format('M j, Y g:i A').' PT',
+                ]
+            );
+        }
+
         SurveyAudit::record('Exported '.strtoupper($format), $report->responses->count().' responses; '.($contacts ? 'with contacts' : 'without contacts').'; '.$scope);
 
         if ($format === 'xlsx') {
@@ -129,6 +167,35 @@ class AdminSurveyController
         }
 
         $surveys = $report->surveys->when(! empty($filters['category']), fn ($c) => $c->where('slug', $filters['category']));
+
+        if ($format === 'pdf') {
+            $pdf = new PdfReport('Pre-Launch Market Research', $scope, 'L');
+            $totals = $report->totals();
+            $price = $report->average('families', 'price_exact');
+            $wage = $report->average('caregivers', 'wage_exact');
+            $pdf->keyValues([
+                'Total responses' => $report->responses->count(),
+                'Audience totals' => collect($totals)->map(fn ($t) => $t['survey']->audience.': '.$t['count'])->implode(' · '),
+                'Average family rate / hour' => $price['average'] === null ? 'n.a.' : '$'.number_format($price['average'], 2).' ('.$price['count'].' answers)',
+                'Average caregiver pay / hour' => $wage['average'] === null ? 'n.a.' : '$'.number_format($wage['average'], 2).' ('.$wage['count'].' answers)',
+                'Interested investors' => $report->interestedInvestors(),
+                'Scope' => $scope,
+            ]);
+            $pdf->paragraph('Key response fields are shown below. Download the Excel workbook or CSV file for every answer.');
+            foreach ($surveys as $survey) {
+                $available = SurveyExport::columns($survey, $contacts);
+                $columns = array_values(array_intersect(['response_id', 'submitted_at', 'county', 'city', 'zip', 'interest', 'consent', 'name', 'email', 'phone'], $available));
+                $rows = $report->of($survey->slug)->map(fn (SurveyResponse $response): array => SurveyExport::row($survey, $response, $columns));
+                $pdf->heading($survey->audience.' ('.$rows->count().' responses)');
+                $pdf->table($columns, $rows, array_fill(0, count($columns), 1.0));
+            }
+
+            return response($pdf->output(), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="xander-care-survey-'.($filters['category'] ?? 'all').'-'.now(config('surveys.timezone'))->format('Y-m-d').'.pdf"',
+            ]);
+        }
+
         $name = 'xander-care-survey-'.($filters['category'] ?? 'all').'-'.now(config('surveys.timezone'))->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($surveys, $report, $contacts): void {
@@ -309,6 +376,32 @@ class AdminSurveyController
     public function audit(): View
     {
         return view('admin.surveys.audit', ['audits' => SurveyAudit::query()->with('user')->latest('id')->paginate(40)]);
+    }
+
+    public function exportAudit(string $format): Response
+    {
+        $rows = SurveyAudit::query()->with('user')->latest('id')->get()->map(fn (SurveyAudit $audit): array => [
+            $audit->created_at->copy()->setTimezone(config('surveys.timezone'))->format('M j, Y g:i A'),
+            $audit->user?->email,
+            $audit->action,
+            $audit->detail,
+        ]);
+
+        return AdminExport::download(
+            $format,
+            'xander-care-survey-audit-log',
+            'Survey Audit Log',
+            'All recorded survey activity',
+            ['When (PT)', 'Administrator', 'Action', 'Details'],
+            $rows,
+            [1.1, 1.4, 1.2, 2.6],
+            'Audit log',
+            'L',
+            [
+                'Entries' => $rows->count(),
+                'Generated' => now(config('surveys.timezone'))->format('M j, Y g:i A').' PT',
+            ]
+        );
     }
 
     public function guide(): View

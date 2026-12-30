@@ -1137,3 +1137,400 @@
     .admin-nav-row { grid-template-columns: 1fr; }
     .admin-live-pill span:last-child { display: none; }
 }
+
+/* ============================================================
+   Admin UI refresh — polished, consistent console styling
+   ============================================================ */
+.admin-body {
+    background:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--brand-aqua) 10%, transparent) 0%, transparent 42%),
+        radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--brand-primary) 7%, transparent) 0%, transparent 46%),
+        var(--brand-canvas);
+    background-attachment: fixed;
+}
+
+.admin-sidebar {
+    background:
+        radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--brand-aqua) 26%, transparent) 0%, transparent 46%),
+        linear-gradient(180deg, var(--brand-dark) 0%, color-mix(in srgb, var(--brand-primary) 58%, #000) 100%);
+    box-shadow: 8px 0 28px color-mix(in srgb, #000 12%, transparent);
+}
+.admin-logo {
+    border-radius: .8rem;
+    box-shadow: 0 8px 20px color-mix(in srgb, #000 22%, transparent);
+}
+.admin-sidebar nav a,
+.admin-sidebar-actions a,
+.admin-sidebar-actions button {
+    border-radius: .7rem;
+    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.admin-sidebar nav a:hover,
+.admin-sidebar-actions a:hover,
+.admin-sidebar-actions button:hover {
+    transform: translateX(2px);
+}
+.admin-sidebar nav a[aria-current="page"] {
+    background: linear-gradient(135deg, var(--brand-gold), color-mix(in srgb, var(--brand-gold) 78%, #fff));
+    box-shadow: 0 8px 18px color-mix(in srgb, #000 24%, transparent);
+}
+
+.admin-topbar {
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--brand-ink) 6%, transparent);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+}
+.admin-content {
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+/* Page header card */
+.admin-title {
+    align-items: center;
+    padding: clamp(1.1rem, 2.4vw, 1.7rem) clamp(1.15rem, 2.6vw, 1.9rem);
+    margin-bottom: 1.4rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand-gold);
+    border-radius: 1rem;
+    background:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--brand-aqua) 14%, transparent) 0%, transparent 58%),
+        linear-gradient(135deg, var(--surface) 0%, var(--surface-tint) 100%);
+    box-shadow: 0 8px 26px var(--soft-shadow);
+}
+.admin-title h1 {
+    font-size: clamp(1.65rem, 2.9vw, 2.35rem);
+    line-height: 1.12;
+}
+.admin-title p {
+    max-width: 72ch;
+    font-size: .92rem;
+}
+.admin-title > .button,
+.admin-title > .button-group,
+.admin-title > .inquiry-status,
+.admin-title > form {
+    flex: none;
+}
+.admin-title .text-link {
+    margin-bottom: .35rem;
+    font-size: .84rem;
+}
+
+/* Panels */
+.admin-panel {
+    border-radius: 1rem;
+    background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 97%, var(--brand-primary)) 100%);
+    box-shadow: 0 8px 26px var(--soft-shadow);
+}
+.admin-panel-head {
+    padding-bottom: .85rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+}
+.admin-panel-head h2 {
+    line-height: 1.2;
+}
+.admin-panel-sub {
+    line-height: 1.5;
+}
+
+/* Hero banner */
+.admin-hero-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    box-shadow: 0 18px 42px color-mix(in srgb, var(--brand-primary) 24%, transparent);
+}
+.admin-hero-banner::after {
+    content: '';
+    position: absolute;
+    right: -5rem;
+    top: -6rem;
+    width: 18rem;
+    height: 18rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--brand-gold) 26%, transparent) 0%, transparent 68%);
+    pointer-events: none;
+}
+.admin-hero-copy,
+.admin-hero-actions {
+    position: relative;
+    z-index: 1;
+}
+
+/* KPI cards */
+.admin-kpi-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.25rem 1.3rem;
+    border-radius: 1rem;
+    background: linear-gradient(160deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 92%, var(--brand-primary)) 100%);
+    box-shadow: 0 8px 24px var(--soft-shadow);
+}
+.admin-kpi-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--brand-primary), var(--brand-aqua));
+    opacity: .9;
+}
+.admin-kpi-card::after {
+    content: '';
+    position: absolute;
+    right: -2.2rem;
+    bottom: -2.8rem;
+    width: 7.5rem;
+    height: 7.5rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--brand-aqua) 12%, transparent);
+    pointer-events: none;
+}
+.admin-kpi-card.is-accent::before {
+    background: linear-gradient(90deg, var(--brand-gold), var(--brand-aqua));
+}
+.admin-kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--brand-primary) 16%, transparent);
+}
+.admin-kpi-icon {
+    width: 2.55rem;
+    height: 2.55rem;
+    border-radius: .8rem;
+    background: linear-gradient(135deg, var(--surface-tint), color-mix(in srgb, var(--brand-aqua) 20%, var(--surface)));
+    border: 1px solid color-mix(in srgb, var(--brand-aqua) 24%, var(--line));
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--brand-primary) 8%, transparent);
+}
+.admin-kpi-value {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(1.95rem, 3.2vw, 2.55rem);
+}
+.admin-kpi-meta {
+    position: relative;
+    z-index: 1;
+    line-height: 1.45;
+}
+
+/* Status tabs */
+.admin-status-tabs a {
+    border-radius: .7rem;
+    padding: .5rem .9rem;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--brand-ink) 6%, transparent);
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.admin-status-tabs a:hover {
+    border-color: var(--brand-primary);
+    background: var(--surface-tint);
+    transform: translateY(-1px);
+}
+.admin-status-tabs a[aria-current="page"] {
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-dark));
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--brand-primary) 26%, transparent);
+}
+
+/* Buttons inside admin */
+.admin-body .button {
+    min-height: 2.65rem;
+    padding: .5rem 1.05rem;
+    border-radius: 999px;
+    font-size: .84rem;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+.admin-body .button-primary {
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--brand-primary) 26%, transparent);
+}
+.admin-body .button-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 9px 20px color-mix(in srgb, var(--brand-primary) 32%, transparent);
+}
+.admin-body .button-outline {
+    background: var(--surface);
+}
+.admin-body .button-outline:hover {
+    transform: translateY(-1px);
+}
+
+/* Form controls */
+.admin-filters {
+    padding: .85rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background: var(--brand-canvas);
+}
+.admin-body .field input,
+.admin-body .field select,
+.admin-body .field textarea {
+    border-radius: .6rem;
+    border-color: var(--line);
+    background: var(--surface);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.admin-body .field input:focus,
+.admin-body .field select:focus,
+.admin-body .field textarea:focus {
+    outline: none;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 16%, transparent);
+}
+.admin-body .field label,
+.admin-body .field > span {
+    color: var(--brand-ink);
+}
+
+/* Export toolbar */
+.admin-export {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+    margin: 0 0 1rem;
+    padding: .7rem .85rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: .85rem;
+    background: var(--brand-canvas);
+}
+.admin-export-label {
+    margin-right: auto;
+    font-size: .86rem;
+    font-weight: 720;
+    color: var(--brand-primary);
+}
+.admin-export .checkbox-label {
+    margin: 0;
+    font-size: .82rem;
+}
+.admin-export-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+.admin-export .button {
+    min-height: 2.25rem;
+    padding: .32rem .85rem;
+    font-size: .78rem;
+}
+.survey-export {
+    display: none;
+}
+
+/* Tables */
+.admin-table-wrap {
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background: var(--surface);
+}
+.admin-table {
+    min-width: 640px;
+}
+.admin-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-tint);
+    color: var(--brand-primary);
+    border-top: 0;
+    white-space: nowrap;
+}
+.admin-table th,
+.admin-table td {
+    padding: .85rem .9rem;
+}
+.admin-table tbody tr {
+    transition: background-color 120ms ease;
+}
+.admin-table tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--brand-canvas) 60%, transparent);
+}
+.admin-table tbody tr:hover {
+    background: var(--surface-tint);
+}
+.admin-table td .text-link {
+    font-weight: 700;
+}
+
+/* Survey filter grid */
+.survey-filters {
+    padding: .85rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background: var(--brand-canvas);
+}
+.survey-filters + .admin-export {
+    margin-top: 1rem;
+}
+
+/* Health, shortcuts, and list rows */
+.admin-health-item,
+.admin-shortcuts a,
+.admin-content-tile,
+.admin-theme-card,
+.admin-chart-card,
+.admin-breakdown-card {
+    border-radius: .8rem;
+}
+.admin-shortcuts a:hover,
+.admin-content-tile:hover,
+.admin-theme-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px var(--soft-shadow);
+}
+.admin-attention-row {
+    padding-block: .65rem;
+}
+.admin-smart-inquiry-row {
+    padding: .8rem .25rem;
+    border-radius: .6rem;
+    transition: background-color 120ms ease;
+}
+.admin-smart-inquiry-row:hover {
+    background: var(--brand-canvas);
+}
+
+/* Login polish */
+.admin-login-shell {
+    border-radius: 1.4rem;
+}
+.admin-login-card {
+    background:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--brand-aqua) 10%, transparent) 0%, transparent 50%),
+        var(--brand-canvas);
+}
+
+/* Survey links / QR cards */
+.survey-link {
+    border-radius: 1rem;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.survey-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px var(--soft-shadow);
+}
+.survey-link img {
+    border-radius: .65rem;
+    background: #fff;
+}
+
+@media (max-width: 780px) {
+    .admin-title {
+        align-items: flex-start;
+    }
+    .admin-export-label {
+        width: 100%;
+        margin-right: 0;
+    }
+}
+@media (max-width: 640px) {
+    .admin-title {
+        padding: 1rem;
+    }
+    .admin-title > .button,
+    .admin-title > .button-group,
+    .admin-title > form {
+        width: 100%;
+    }
+    .admin-title > .button-group .button {
+        flex: 1;
+    }
+}

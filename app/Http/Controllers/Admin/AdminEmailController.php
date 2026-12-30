@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\EmailMessage;
 use App\Models\Inquiry;
 use App\Models\Worker;
+use App\Support\AdminExport;
 use App\Support\CustomerMailer;
 use App\Support\Mailbox;
 use Illuminate\Http\JsonResponse;
@@ -15,17 +16,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class AdminEmailController
 {
     public function index(Request $request): View
     {
-        $filters = $request->validate([
-            'search' => 'nullable|string|max:120',
-            'status' => ['nullable', Rule::in(['sent', 'failed'])],
-            'kind' => ['nullable', Rule::in(array_keys(EmailMessage::KINDS))],
-        ]);
+        $filters = $this->filters($request);
         $to = $request->query('to');
         $subject = $request->query('subject');
 
@@ -36,16 +34,44 @@ class AdminEmailController
             'from' => config('mail.from'),
             'enabled' => CustomerMailer::enabled(),
             'filters' => $filters,
-            'messages' => EmailMessage::query()->with(['inquiry', 'user'])
-                ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-                ->when($filters['kind'] ?? null, fn ($q, $kind) => $q->where('kind', $kind))
-                ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($w) => $w->where('recipient', 'like', "%{$search}%")->orWhere('subject', 'like', "%{$search}%")))
-                ->latest('id')->paginate(15)->withQueryString(),
+            'messages' => $this->query($filters)->paginate(15)->withQueryString(),
             'sentCount' => EmailMessage::query()->where('status', 'sent')->count(),
             'failedCount' => EmailMessage::query()->where('status', 'failed')->count(),
             'to' => is_string($to) && filter_var($to, FILTER_VALIDATE_EMAIL) ? $to : '',
             'subject' => is_string($subject) ? mb_substr($subject, 0, 150) : '',
         ]);
+    }
+
+    public function export(Request $request, string $format): Response
+    {
+        $filters = $this->filters($request);
+        $rows = $this->query($filters)->get()->map(fn (EmailMessage $message): array => [
+            $message->subject,
+            $message->recipient,
+            EmailMessage::KINDS[$message->kind] ?? $message->kind,
+            $message->status === 'sent' ? 'Sent' : 'Failed',
+            $message->inquiry_id ? $message->inquiry?->name : null,
+            $message->user?->email,
+            $message->created_at,
+        ]);
+        $scope = $this->scope($filters);
+
+        return AdminExport::download(
+            $format,
+            'xander-care-email-log',
+            'Email Log',
+            $scope,
+            ['Subject', 'Recipient', 'Type', 'Status', 'Related inquiry', 'Sent by', 'Date'],
+            $rows,
+            [2.0, 1.5, 1.0, 0.8, 1.2, 1.2, 1.0],
+            'Sent email',
+            'L',
+            [
+                'Total emails' => $rows->count(),
+                'Scope' => $scope,
+                'Generated' => now()->format('M j, Y g:i A'),
+            ]
+        );
     }
 
     public function send(Request $request, CustomerMailer $mailer): RedirectResponse
@@ -158,6 +184,40 @@ class AdminEmailController
         $worker = $address ? Worker::query()->where('email', $address)->first() : null;
 
         return view('admin.email.message', compact('message', 'inquiry', 'customer', 'worker'));
+    }
+
+    private function filters(Request $request): array
+    {
+        return $request->validate([
+            'search' => 'nullable|string|max:120',
+            'status' => ['nullable', Rule::in(['sent', 'failed'])],
+            'kind' => ['nullable', Rule::in(array_keys(EmailMessage::KINDS))],
+        ]);
+    }
+
+    private function query(array $filters)
+    {
+        return EmailMessage::query()->with(['inquiry', 'user'])
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['kind'] ?? null, fn ($q, $kind) => $q->where('kind', $kind))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($w) => $w->where('recipient', 'like', "%{$search}%")->orWhere('subject', 'like', "%{$search}%")))
+            ->latest('id');
+    }
+
+    private function scope(array $filters): string
+    {
+        $parts = [];
+        if (! empty($filters['status'])) {
+            $parts[] = 'Status: '.ucfirst($filters['status']);
+        }
+        if (! empty($filters['kind'])) {
+            $parts[] = 'Type: '.(EmailMessage::KINDS[$filters['kind']] ?? $filters['kind']);
+        }
+        if (! empty($filters['search'])) {
+            $parts[] = 'Search: '.$filters['search'];
+        }
+
+        return $parts ? implode(' · ', $parts) : 'All sent email';
     }
 
     public function summary(): JsonResponse

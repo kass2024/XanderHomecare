@@ -68,6 +68,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
     Route::middleware(['auth', 'auth.session', AdminAccess::class])->group(function (): void {
         Route::get('/', [AdminSiteController::class, 'dashboard'])->name('dashboard');
+        Route::get('/export/{format}', [AdminSiteController::class, 'export'])->whereIn('format', ['pdf', 'xlsx', 'csv'])->middleware('throttle:20,1')->name('export');
         Route::patch('/theme', [AdminSiteController::class, 'updateTheme'])->name('theme.update');
         Route::get('/website', [AdminSiteController::class, 'edit'])->name('website');
         Route::patch('/website', [AdminSiteController::class, 'update'])->name('website.update');
@@ -87,6 +88,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         });
 
         Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('inquiries');
+        Route::get('/inquiries/export/{format}', [AdminInquiryController::class, 'export'])->whereIn('format', ['pdf', 'xlsx', 'csv'])->middleware('throttle:20,1')->name('inquiries.export');
         Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->whereNumber('inquiry')->name('inquiry');
         Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->whereNumber('inquiry')->name('inquiry.update');
 
@@ -96,6 +98,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/', [AdminPeopleController::class, 'index'])->name('people');
             Route::get('/new', [AdminPeopleController::class, 'create'])->name('people.create');
             Route::post('/', [AdminPeopleController::class, 'store'])->name('people.store');
+            Route::get('/export/{format}', [AdminPeopleController::class, 'export'])->whereIn('format', ['pdf', 'xlsx', 'csv'])->middleware('throttle:20,1')->name('people.export');
             Route::get('/{person}', [AdminPeopleController::class, 'show'])->whereNumber('person')->name('people.show');
             Route::patch('/{person}', [AdminPeopleController::class, 'update'])->whereNumber('person')->name('people.update');
             Route::delete('/{person}', [AdminPeopleController::class, 'destroy'])->whereNumber('person')->name('people.destroy');
@@ -111,7 +114,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('/responses/{response}/withdraw', 'withdraw')->whereNumber('response')->name('withdraw');
             Route::delete('/responses/{response}', 'destroy')->whereNumber('response')->name('destroy');
             Route::get('/follow-ups', 'followUps')->name('follow-ups');
-            Route::get('/export/{format}', 'export')->whereIn('format', ['xlsx', 'csv'])->middleware('throttle:20,1,survey-export')->name('export');
+            Route::get('/export/{format}', 'export')->whereIn('format', ['pdf', 'xlsx', 'csv'])->middleware('throttle:20,1,survey-export')->name('export');
             Route::get('/questions', 'questions')->name('questions');
             Route::patch('/questions/{survey}', 'settings')->name('settings');
             Route::get('/questions/{survey}/new', 'question')->name('question.new');
@@ -124,11 +127,13 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::delete('/links/{campaign}', 'destroyCampaign')->whereNumber('campaign')->name('campaign.destroy');
             Route::get('/qr/{link}.{format}', 'qr')->where('link', '[a-z0-9-]+')->whereIn('format', ['svg', 'png'])->name('qr');
             Route::get('/audit', 'audit')->name('audit');
+            Route::get('/audit/export/{format}', 'exportAudit')->whereIn('format', ['pdf', 'xlsx', 'csv'])->middleware('throttle:20,1')->name('audit.export');
             Route::get('/guide', 'guide')->name('guide');
         });
 
         Route::get('/email/summary', [AdminEmailController::class, 'summary'])->middleware('throttle:30,1,mail-summary')->name('email.summary');
         Route::get('/email', [AdminEmailController::class, 'index'])->name('email');
+        Route::get('/email/export/{format}', [AdminEmailController::class, 'export'])->whereIn('format', ['pdf', 'xlsx', 'csv'])->middleware('throttle:20,1')->name('email.export');
         Route::post('/email', [AdminEmailController::class, 'send'])->middleware('throttle:20,1')->name('email.send');
         Route::post('/email/test', [AdminEmailController::class, 'test'])->middleware('throttle:5,1,mail-test')->name('email.test');
         Route::get('/email/inbox', [AdminEmailController::class, 'inbox'])->middleware('throttle:30,1')->name('email.inbox');

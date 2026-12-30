@@ -74,6 +74,7 @@
         <button class="button button-primary" type="submit">Filter</button>
         <a class="text-link" href="{{ route('admin.email') }}">Clear</a>
     </form>
+    <x-export-buttons route-name="admin.email.export" :filters="$filters" label="Export sent email" />
     <div class="admin-table-wrap">
         <table class="admin-table">
             <thead><tr><th scope="col">Subject</th><th scope="col">Recipient</th><th scope="col">Type</th><th scope="col">Date</th><th scope="col">Status</th></tr></thead>
